@@ -7,6 +7,9 @@
   <meta name="description" content="Vikrant Freight Automation — upload Excel workbooks and generate freight calculations." />
   <title>Vikrant Freight Automation</title>
   <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <script src="/config.js"></script>
   <script defer src="/app.js"></script>
@@ -15,6 +18,7 @@
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
+        <button id="sidebarToggle" class="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><span class="sidebar-toggle-arrow" aria-hidden="true">‹</span></button>
         <img src="/assets/logo.png" alt="Vikrant logo" class="brand-logo" />
         <div><div class="brand-name">VIKRANT</div><div class="brand-sub">FREIGHT AUTOMATION</div></div>
       </div>
@@ -182,5 +186,18 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status"></div>
+  <script>
+    (() => {
+      const shell = document.querySelector(".app-shell");
+      const toggle = document.getElementById("sidebarToggle");
+      if (!shell || !toggle) return;
+      toggle.addEventListener("click", () => {
+        const collapsed = shell.classList.toggle("sidebar-collapsed");
+        toggle.setAttribute("aria-expanded", String(!collapsed));
+        toggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+        toggle.title = collapsed ? "Expand menu" : "Collapse menu";
+      });
+    })();
+  </script>
 </body>
 </html>
