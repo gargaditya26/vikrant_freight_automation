@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071b3a" />
+  <meta name="description" content="Vikrant Freight Automation — upload Excel workbooks and generate freight calculations." />
+  <title>Vikrant Freight Automation</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/config.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="/assets/logo.png" alt="Vikrant logo" class="brand-logo" />
+        <div><div class="brand-name">VIKRANT</div><div class="brand-sub">FREIGHT AUTOMATION</div></div>
+      </div>
+      <div class="nav-label">WORKSPACE</div>
+      <div class="nav-item active"><span class="nav-icon">↗</span> Freight Processing</div>
+      <div class="sidebar-note">
+        <div class="note-icon">✦</div>
+        <div class="note-title">Smart Automation</div>
+        <p>Consistent freight calculations with a simple Excel upload workflow.</p>
+      </div>
+      <div class="sidebar-footer"><span class="status-dot"></span> Secure workspace</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">Operations <span>/</span> Freight Automation</div>
+        <div class="topbar-right"><span class="secure-label"><span class="lock">▣</span> Private access</span><button id="logoutBtn" class="text-button hidden">Sign out</button></div>
+      </header>
+
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow">FREIGHT OPERATIONS</div>
+          <h1>Freight Automation</h1>
+          <p class="subtitle">Upload your monthly data and freight master to generate the updated calculation workbook.</p>
+        </div>
+        <div class="version-chip"><span class="status-dot"></span> Excel-based processing</div>
+      </section>
+
+      <section id="loginPanel" class="login-wrap hidden">
+        <div class="login-card">
+          <div class="login-mark">V</div>
+          <div class="eyebrow">RESTRICTED WORKSPACE</div>
+          <h2>Sign in to continue</h2>
+          <p class="muted">Enter the access password provided by your administrator.</p>
+          <form id="loginForm">
+            <label for="passwordInput">Access password</label>
+            <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Enter password" required />
+            <button class="primary-button full-button" type="submit"><span>Sign in</span><span>→</span></button>
+            <div id="loginError" class="error-text" role="alert"></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="workspace" class="workspace hidden">
+        <div class="content-grid">
+          <div class="main-column">
+            <div class="section-heading">
+              <div class="step-number">01</div>
+              <div><h2>Upload source files</h2><p>Both Excel workbooks are required to run freight calculations.</p></div>
+              <div id="readiness" class="readiness"><span class="readiness-dot"></span> Waiting for files</div>
+            </div>
+
+            <div class="upload-grid">
+              <article class="upload-card" id="monthCard">
+                <div class="file-card-top"><div class="file-icon blue-icon">▤</div><span class="required-tag">REQUIRED</span></div>
+                <h3>Month Dump</h3>
+                <p class="file-description">Monthly transaction and freight input data.</p>
+                <label class="dropzone" for="monthInput" id="monthDrop">
+                  <input id="monthInput" type="file" accept=".xlsx,.xlsm" />
+                  <span class="upload-symbol">↑</span>
+                  <strong>Choose an Excel file</strong>
+                  <span>or drag and drop here</span>
+                  <small>.xlsx or .xlsm · Max 25 MB</small>
+                </label>
+                <div class="selected-file hidden" id="monthSelected"><span class="excel-icon">X</span><span class="selected-name" id="monthName"></span><button class="remove-file" data-remove="month" aria-label="Remove Month Dump">×</button></div>
+              </article>
+
+              <article class="upload-card" id="masterCard">
+                <div class="file-card-top"><div class="file-icon purple-icon">▦</div><span class="required-tag">REQUIRED</span></div>
+                <h3>Master File</h3>
+                <p class="file-description">Reference master with BP codes, locations and freight rates.</p>
+                <label class="dropzone" for="masterInput" id="masterDrop">
+                  <input id="masterInput" type="file" accept=".xlsx,.xlsm" />
+                  <span class="upload-symbol">↑</span>
+                  <strong>Choose an Excel file</strong>
+                  <span>or drag and drop here</span>
+                  <small>.xlsx or .xlsm · Max 25 MB</small>
+                </label>
+                <div class="selected-file hidden" id="masterSelected"><span class="excel-icon">X</span><span class="selected-name" id="masterName"></span><button class="remove-file" data-remove="master" aria-label="Remove Master File">×</button></div>
+              </article>
+            </div>
+
+            <div class="process-panel">
+              <div class="process-copy"><div class="process-icon">⚙</div><div><h3>Ready to process?</h3><p>We will match customer codes and locations against the freight master.</p></div></div>
+              <button id="processBtn" class="primary-button" disabled><span>Run Freight Automation</span><span>→</span></button>
+            </div>
+
+            <div id="progressPanel" class="progress-panel hidden">
+              <div class="progress-top"><strong id="progressTitle">Processing workbooks</strong><span id="progressPercent">Please wait</span></div>
+              <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+              <p id="progressMessage">Validating the uploaded Excel files…</p>
+            </div>
+
+            <div id="resultPanel" class="result-panel hidden">
+              <div class="result-header"><div class="success-mark">✓</div><div><h3>Freight automation completed</h3><p>Your updated workbook is ready.</p></div></div>
+              <div class="result-metrics">
+                <div><span>Total records</span><strong id="metricTotal">0</strong></div>
+                <div><span>Matched records</span><strong class="green-text" id="metricMatched">0</strong></div>
+                <div><span>Not found</span><strong class="amber-text" id="metricNotFound">0</strong></div>
+              </div>
+              <button id="downloadBtn" class="download-button"><span>↓</span> Download Updated Month Dump</button>
+            </div>
+            <div id="errorPanel" class="error-panel hidden" role="alert"><strong>Unable to process files</strong><p id="errorMessage"></p></div>
+          </div>
+
+          <aside class="right-column">
+            <div class="info-card">
+              <div class="info-heading"><span class="info-icon">i</span><h3>Processing overview</h3></div>
+              <div class="flow-step"><span class="flow-num">1</span><div><strong>Match records</strong><p>BP/customer code, billing location and shipping location.</p></div></div>
+              <div class="flow-line"></div>
+              <div class="flow-step"><span class="flow-num">2</span><div><strong>Calculate freight</strong><p>Apply fixed freight or the applicable per-ton rate.</p></div></div>
+              <div class="flow-line"></div>
+              <div class="flow-step"><span class="flow-num">3</span><div><strong>Generate output</strong><p>Add Status, Per ton, Total Freight and comparison columns.</p></div></div>
+            </div>
+            <div class="info-card output-card">
+              <div class="info-heading"><span class="output-icon">▤</span><h3>Output columns</h3></div>
+              <ul class="column-list"><li>Status</li><li>Per ton</li><li>Total Freight</li><li>Freight As Per Transport</li><li>Difference</li></ul>
+              <div class="note-box"><strong>Note</strong><p>“Freight As Per Transport” and “Difference” are left blank for manual entry, as in the existing automation.</p></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <footer class="page-footer"><span>Vikrant Freight Automation</span><span>Internal business application</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
