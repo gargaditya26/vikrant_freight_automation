@@ -248,7 +248,7 @@ async def process(
     master_file: UploadFile = File(...),
 ):
 
-    require_login(request)
+    
 
     month_bytes = await read_upload(
         month_dump,
