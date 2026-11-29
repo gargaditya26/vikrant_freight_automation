@@ -1,6 +1,6 @@
-
 import hmac
 import os
+import re
 import tempfile
 from pathlib import Path
 from io import BytesIO
@@ -20,7 +20,9 @@ from freight_processor import process_files, validate_source_headers
 # --------------------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent
-load_dotenv(BASE_DIR / ".env", override=True)
+
+# Vercel environment variables must take priority over .env
+load_dotenv(BASE_DIR / ".env", override=False)
 
 
 # --------------------------------------------------
@@ -30,24 +32,40 @@ load_dotenv(BASE_DIR / ".env", override=True)
 APP_PASSWORD = os.getenv("FREIGHT_APP_PASSWORD", "").strip()
 SESSION_SECRET = os.getenv("SESSION_SECRET", "").strip()
 
-FRONTEND_ORIGIN = os.getenv(
-    "FRONTEND_ORIGIN",
-    "http://localhost:5500"
+# Production frontend domain
+PRODUCTION_FRONTEND = (
+    "https://vikrantfreightautomation-frontend.vercel.app"
 )
 
-ALLOWED_ORIGINS = [
+# Read frontend origins from environment variable
+FRONTEND_ORIGIN_RAW = os.getenv("FRONTEND_ORIGIN", "")
+
+# Handle commas, spaces and newlines safely
+ENV_ORIGINS = [
     origin.strip().rstrip("/")
-    for origin in FRONTEND_ORIGIN.split(",")
+    for origin in re.split(r"[\s,]+", FRONTEND_ORIGIN_RAW)
     if origin.strip()
 ]
 
+# Always allow production frontend and local development
+ALLOWED_ORIGINS = list(set(
+    ENV_ORIGINS + [
+        PRODUCTION_FRONTEND,
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+    ]
+))
+
 COOKIE_SECURE = (
-    os.getenv("COOKIE_SECURE", "false").lower() == "true"
+    os.getenv("COOKIE_SECURE", "true").strip().lower() == "true"
 )
 
-MAX_FILE_BYTES = (
-    int(os.getenv("MAX_FILE_MB", "25")) * 1024 * 1024
-)
+try:
+    MAX_FILE_MB = int(os.getenv("MAX_FILE_MB", "25").strip())
+except (ValueError, TypeError):
+    MAX_FILE_MB = 25
+
+MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024
 
 ALLOWED_EXTENSIONS = {".xlsx", ".xlsm"}
 
@@ -58,7 +76,7 @@ ALLOWED_EXTENSIONS = {".xlsx", ".xlsm"}
 
 app = FastAPI(
     title="Vikrant Freight Automation API",
-    version="2.0.1"
+    version="2.0.2"
 )
 
 
@@ -85,8 +103,15 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
+    expose_headers=[
+        "Content-Disposition",
+        "X-Freight-Total",
+        "X-Freight-Matched",
+        "X-Freight-Not-Found",
+    ],
+    max_age=600,
 )
 
 
@@ -134,7 +159,7 @@ async def read_upload(upload: UploadFile, label: str) -> bytes:
     if len(data) > MAX_FILE_BYTES:
         raise HTTPException(
             status_code=413,
-            detail=f"{label} exceeds the {MAX_FILE_BYTES // (1024 * 1024)} MB limit."
+            detail=f"{label} exceeds the {MAX_FILE_MB} MB limit."
         )
 
     return data
@@ -203,7 +228,8 @@ def me(request: Request):
 @app.post("/api/logout")
 def logout(request: Request):
 
-    request.session.clear()
+    if SESSION_SECRET:
+        request.session.clear()
 
     return {
         "authenticated": False,
@@ -301,12 +327,6 @@ async def process(
             "X-Freight-Total": str(metrics["total"]),
             "X-Freight-Matched": str(metrics["matched"]),
             "X-Freight-Not-Found": str(metrics["not_found"]),
-            "Access-Control-Expose-Headers": (
-                "Content-Disposition, "
-                "X-Freight-Total, "
-                "X-Freight-Matched, "
-                "X-Freight-Not-Found"
-            ),
         }
 
         media_type = (
