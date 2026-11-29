@@ -43,18 +43,58 @@
         <div class="version-chip"><span class="status-dot"></span> Excel-based processing</div>
       </section>
 
-      <section id="loginPanel" class="login-wrap hidden">
-        <div class="login-card">
-          <div class="login-mark">V</div>
-          <div class="eyebrow">RESTRICTED WORKSPACE</div>
-          <h2>Sign in to continue</h2>
-          <p class="muted">Enter the access password provided by your administrator.</p>
-          <form id="loginForm">
-            <label for="passwordInput">Access password</label>
-            <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Enter password" required />
-            <button class="primary-button full-button" type="submit"><span>Sign in</span><span>→</span></button>
-            <div id="loginError" class="error-text" role="alert"></div>
-          </form>
+      <section id="loginPanel" class="login-wrap login-screen hidden" aria-label="Secure sign in">
+        <div class="login-intro" aria-label="Vikrant Freight Automation overview">
+          <div class="login-brand-lockup">
+            <img src="/assets/logo.png" alt="Vikrant logo" class="login-brand-logo" />
+            <div>
+              <div class="login-brand-name">VIKRANT</div>
+              <div class="login-brand-sub">FREIGHT AUTOMATION</div>
+            </div>
+          </div>
+
+          <div class="login-intro-copy">
+            <div class="login-kicker"><span class="login-kicker-dot"></span> INTERNAL OPERATIONS PLATFORM</div>
+            <h2>Freight operations,<br /><span>made simpler.</span></h2>
+            <p>One secure workspace to validate monthly data, apply freight rates and generate your updated calculation workbook.</p>
+          </div>
+
+          <div class="login-feature-list">
+            <div class="login-feature">
+              <span class="login-feature-icon">01</span>
+              <div><strong>Upload with confidence</strong><small>Use your Month Dump and Freight Master files.</small></div>
+            </div>
+            <div class="login-feature">
+              <span class="login-feature-icon">02</span>
+              <div><strong>Automated freight matching</strong><small>Match customer codes and billing/shipping locations.</small></div>
+            </div>
+            <div class="login-feature">
+              <span class="login-feature-icon">03</span>
+              <div><strong>Ready-to-use output</strong><small>Download the updated workbook for review.</small></div>
+            </div>
+          </div>
+
+          <div class="login-intro-footer"><span class="status-dot"></span> Secure internal workspace <span class="login-footer-divider">•</span> Built for Vikrant Group</div>
+          <div class="login-orb login-orb-one"></div>
+          <div class="login-orb login-orb-two"></div>
+        </div>
+
+        <div class="login-form-side" aria-label="Sign in form">
+          <div class="login-card">
+            <div class="login-card-topline"> <span class="login-card-lock">▣</span> SECURE SIGN IN</div>
+            <div class="login-mark">V</div>
+            <div class="eyebrow">WELCOME BACK</div>
+            <h2>Sign in to continue</h2>
+            <p class="muted">Enter your workspace password to access freight processing.</p>
+            <form id="loginForm" aria-label="Workspace sign in">
+              <label for="passwordInput">Access password</label>
+              <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+              <button class="primary-button full-button" type="submit"><span>Sign in to workspace</span><span>→</span></button>
+              <div id="loginError" class="error-text" role="alert"></div>
+            </form>
+            <div class="login-card-foot"><span class="login-mini-lock">▣</span> Your session is protected and access is restricted.</div>
+          </div>
+          <div class="login-help-text">Need access? Contact your workspace administrator.</div>
         </div>
       </section>
 
